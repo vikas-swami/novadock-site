@@ -109,12 +109,17 @@
     sunset: { label: "Neon Sunset", wall: "sunset", dot: "#ff5e62", ap: { blur: "css", mode: "dark", tint: "#1a0b2e", tintOpacity: 86, borderColor: "#ff4fa3", borderOpacity: 70, radius: 18, accent: "#2de2e6", gloss: true, shadow: true, textColor: "#fff4f8", font: "rounded", fx: "sunset" } },
   };
   let cfg = null, theme = "glass";
-  const src = (w) => `index.html?wall=0&embed=1&w=${w}&preset=glass&sw=${W}&sh=${H}`;
+  const OPEN = (location.search.match(/[?&]open=(\w+)/) || [])[1];
+  // With the AI demo open, the AI sits near the right end of the dock so its panel stays clear of the headline.
+  const WIDGETS = (location.search.match(/[?&]widgets=([\w:,]+)/) || [])[1];
+  const extra = WIDGETS ? "&widgets=" + WIDGETS : OPEN === "ai" ? "&widgets=media,calendar,weather,system,crypto,pomodoro,custom:c1,ai,downloads,recyclebin" : "";
+  const pass = (/[?&]ai=0/.test(location.search) ? "&ai=0" : "") + (/[?&]tour=1/.test(location.search) ? "&tour=1" : "");
+  const src = (w) => `index.html?wall=0&embed=1&w=${w}&preset=glass&sw=${W}&sh=${H}${extra}${pass}`;
   const HERO = document.documentElement.classList.contains("hero");
   desk.style.backgroundImage = HERO ? "none" : "url(assets/wall-dark.jpg)";
   frames.menubar.src = src("menubar");
   frames.dock.src = src("dock");
-  frames.panel.src = src("panel");
+  frames.panel.src = src("panel") + (/[?&]open=ai/.test(location.search) && !/[?&]autoplay=0/.test(location.search) ? "&autoplay=1" : "");
   let settingsLoaded = false;
 
   function post(fr, msg) { try { fr.contentWindow.postMessage(Object.assign({ nd: true, from: "parent" }, msg), "*"); } catch (e) {} }
@@ -153,6 +158,7 @@
   // ---- panel
   const wrap = document.getElementById("panelWrap"), lpBack = document.getElementById("lpBack");
   let panel = { visible: false, kind: null, hiddenAt: 0, lastKind: null };
+  let autoNext = false;
   function hidePanel() {
     if (!panel.visible) return;
     wrap.classList.remove("on"); lpBack.classList.remove("on");
@@ -180,7 +186,25 @@
     panel.visible = true; panel.kind = m.kind;
     lpBack.classList.toggle("on", m.kind === "launchpad");
     requestAnimationFrame(() => wrap.classList.add("on"));
-    if (HERO) try { window.parent.postMessage({ ndHero: "panel", open: true }, "*"); } catch (e) {}
+    if (HERO) try { window.parent.postMessage({ ndHero: "panel", open: true, auto: !!m.auto }, "*"); } catch (e) {}
+  }
+  // ?open=ai: open the AI Assistant from the dock on load and let it run a few example chats.
+  // ?open=cc: open the Control Center (top-right of the menu bar) on load.
+  if (OPEN && H >= 560) {
+    let tries = 0;
+    const find = () => {
+      try {
+        if (OPEN === "cc") return frames.menubar.contentDocument.querySelector('.mb-item[title="Control Center"]');
+        if (OPEN === "ai") return (frames.dock.contentDocument.querySelector(".dock-item.widget .ai-tile") || {}).parentElement;
+      } catch (e) {}
+      return null;
+    };
+    const autoOpen = () => {
+      const btn = find();
+      if (btn && cfg && lastDock) { autoNext = true; btn.click(); return; }
+      if (++tries < 60) setTimeout(autoOpen, 150);
+    };
+    setTimeout(autoOpen, 1200);
   }
   // Losing focus to another frame or the desktop closes the panel, like the real app.
   window.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== frames.panel) hidePanel(); }, 0));
@@ -209,7 +233,7 @@
       case "config": cfg = m.config; relay({ type: "config", config: m.config }, m.from); layoutMenubar(); layoutDock(); syncControls(); break;
       case "data": relay({ type: "data", key: m.key, value: m.value }, m.from); break;
       case "docksize": layoutDock(m); break;
-      case "panel": showPanel(m); break;
+      case "panel": showPanel(Object.assign({}, m, { auto: autoNext })); autoNext = false; break;
       case "hidepanel": hidePanel(); break;
       case "launchpad": showPanel({ kind: "launchpad", side: "center", width: Math.min(920, W - 60), height: Math.min(600, H - 80) }); break;
       case "settings": openSettings(m.tab); break;
