@@ -15,7 +15,7 @@
   window.NOVADOCK = {
     goatcounter: "novadock",
     freeUrl: "download/NovaDock-setup.exe",
-    storeUrl: "https://apps.microsoft.com/detail/9N13CW1WM4K6?mode=direct",
+    storeUrl: "https://apps.microsoft.com/detail/9N13CW1WM4K6?mode=direct&cid=website",
     signupUrl: "https://script.google.com/macros/s/AKfycbx9wwWe1yvcPDWDKNWIKnvBat2qesaOmLOClO62JJ8pOII_NTDyFh-KJBQXLQMjvEOG/exec",
     checkoutUrl: "https://checkout.dodopayments.com/buy/pdt_0NrqnhhYoS5XABSowkT3c?quantity=1&redirect_url=https%3A%2F%2Fnovadock.online%2F%3Fpurchased%3D1"
   };
@@ -51,8 +51,15 @@ nav{height:56px;display:flex;align-items:center;justify-content:space-between}
 nav .btn{height:34px;padding:0 16px;font-size:14px}
 /* hero */
 .hero{position:relative;height:min(calc(100vh - 96px),calc(62vw + 300px));height:min(calc(100svh - 96px),calc(62vw + 300px));min-height:740px;max-height:1100px;background:#000 url(assets/hero-wall.jpg) center bottom/cover no-repeat;overflow:hidden}
+.ai-live{width:min(380px,100%);height:540px;margin:0 auto;border-radius:26px;overflow:hidden;background:url(play/assets/wall-dark.jpg) center/cover;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:14px}
+.ai-live iframe{width:100%;height:100%;border:0;background:transparent;display:block}
+.ai-live-note{font-size:13px;opacity:.6;margin-top:12px;text-align:center}
 .hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:1}
 .hero-text{position:absolute;left:0;right:0;top:clamp(84px,17%,200px);z-index:2;text-align:center;pointer-events:none;transition:opacity .25s,transform .25s;padding:0 20px}
+.hero.side .hero-text{left:4vw;right:min(450px,36vw);text-align:left}
+.hero.side .hero-text h1{font-size:clamp(40px,min(5.6vw,10.5vh),84px)}
+.hero.side .hero-text p{margin-left:0}
+.hero.side .hero-cta{justify-content:flex-start}
 .hero-text.away{opacity:0;transform:translateY(-10px)}
 .hero-text h1{font-size:clamp(40px,min(7.4vw,10.5vh),92px);font-weight:600;line-height:1.04}
 .hero-text h1 .g{color:#8a8a94}
@@ -179,29 +186,53 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
 .get-form input[type=email]{flex:1 1 220px;min-width:0;padding:13px 16px;border-radius:999px;border:1px solid var(--line2);background:#111;color:#fff;font:inherit;font-size:15px}
 .get-form input[type=email]:focus{outline:none;border-color:#0a84ff}
 .get-form .btn{flex:0 0 auto}
+.only-mobile{display:none}.not-win .only-mobile{display:inline}.not-win .only-pc{display:none}
+.price .store-btn{height:54px;font-size:16px}
+.get-alt{margin-top:22px;padding:18px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.get-alt-title{font-weight:600;font-size:15px;margin-bottom:4px}
 [data-get-msg].ok{color:#7dffb0}[data-get-msg].err{color:#ff9b9b}
+/* live stats + ratings (numbers come from public/site in Firestore; the ones below are the fallback) */
+#live .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1000px;margin:48px auto 0}
+#live .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center}
+#live .card b{display:block;font-size:40px;font-weight:700;letter-spacing:-.02em}
+#live .card>span{color:var(--dim);font-size:14px}
+#live .card b span{font-size:inherit;color:inherit}
+#live .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1000px;margin:14px auto 0}
+#live .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px}
+#live .panel h3{margin:0 0 16px;font-size:15px;font-weight:600;color:#e6e6ea}
+#live .row{display:flex;align-items:center;gap:12px;margin:9px 0;font-size:14px;color:var(--dim)}
+#live .row .lab{width:118px;flex:none;color:#e6e6ea}
+#live .bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+#live .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7dffb0,#5ad1ff)}
+#live .row .n{width:30px;text-align:right}
+#live .stars,#live .row .lab.stars,#live .card b .stars{color:#ffd65a;letter-spacing:2px}
+#live .new li{margin:8px 0;color:#d8d8de;font-size:14.5px;font-weight:400;list-style:none}
+#live .new li::before{content:"✓";color:#7dffb0;margin-right:10px}
+#live .new ul{padding:0;margin:0}
+#live .fine{text-align:center;color:var(--dim2);font-size:12.5px;margin-top:18px}
+@media (max-width:760px){#live .grid{grid-template-columns:1fr 1fr}#live .two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <nav class="wrap">
     <a class="logo" href="#"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></i>NovaDock</a>
-    <div class="links"><a href="#ai">AI</a><a href="#widgets">Widgets</a><a href="#looks">Themes</a><a href="#get">Get it</a><a href="#faq">FAQ</a></div>
-    <a class="btn btn-w" href="#get">Get it free</a>
+    <div class="links"><a href="#ai">AI</a><a href="#widgets">Widgets</a><a href="#looks">Themes</a><a href="#live">Reviews</a><a href="#get">Get it</a><a href="#faq">FAQ</a></div>
+    <a class="btn btn-w" href="#get" data-store>Get it free</a>
   </nav>
 </header>
 
 <!-- HERO: the real NovaDock running live on a desktop -->
 <div class="hero" id="hero">
-  <iframe src="play/playground.html?hero=1" title="NovaDock running live — hover the dock and click the widgets" loading="eager"></iframe>
+  <iframe src="play/playground.html?hero=1&open=ai" title="NovaDock running live — hover the dock and click the widgets" loading="eager"></iframe>
   <div class="hero-text" id="heroText">
     <h1><span class="g">Goodbye, taskbar.</span><br>Hello, smart dock.</h1>
     <p>A Mac-style dock, a clean menu bar and 110 live widgets — with an AI assistant built in. For Windows 10 &amp; 11.</p>
     <div class="hero-cta">
-      <a class="btn btn-w" href="#get">Get NovaDock free</a>
+      <a class="btn btn-w" href="#get" data-store><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg><span class="only-pc">Get it from Microsoft Store</span><span class="only-mobile">Get NovaDock free</span></a>
       <a class="btn btn-d" href="#widgets">See the widgets</a>
     </div>
-    <div class="hero-note" data-note-win>Free · Windows 10 &amp; 11 · Try it live right here ↓</div>
+    <div class="hero-note" data-note-win>Free on the Microsoft Store · Windows 10 &amp; 11 · Try it live right here ↓</div>
     <div class="pc-note" data-note-mobile>💻 NovaDock is a Windows app. Send this link to your PC and install it there.</div>
   </div>
   <div class="hero-hint" id="heroHint">This is live — hover the dock and click any widget ↓</div>
@@ -215,8 +246,11 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
     <h2 class="title"><span class="g">Ask anything.</span><br>Right from your dock.</h2>
     <p class="sub">Click the AI icon and chat without opening a browser. “Plan my day” reads your calendar, to-dos and weather and gives you a calm plan.</p>
     <div class="stage">
-      <img src="assets/ai-chat.png" width="760" height="1040" alt="NovaDock AI Assistant answering “Plan my day”" style="width:min(360px,100%);height:auto">
+      <div class="ai-live">
+        <iframe src="play/index.html?w=panel&kind=ai&preset=glass&wall=0&embed=1&autoplay=1" title="Live demo of the NovaDock AI Assistant" loading="lazy"></iframe>
+      </div>
     </div>
+    <p class="ai-live-note">Live demo — click inside and ask your own question.</p>
     <div class="pills"><span>Google Gemini — free key</span><span>Groq — free key</span><span>ChatGPT</span><span>Claude</span><span>Your key stays on your PC</span></div>
   </div>
 </section>
@@ -258,7 +292,7 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
     <h2 class="title"><span class="g">Smart,</span> and still private.</h2>
     <div class="three">
       <div class="f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Runs on your PC</h3><p>Calendar, to-dos, notes and settings stay on your computer. Nothing is uploaded to us.</p></div>
-      <div class="f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><h3>No account</h3><p>Download, open, done. A license key is all you need — no sign-up, no subscription.</p></div>
+      <div class="f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><h3>No account</h3><p>Download, open, done. No sign-up, no subscription, no license key.</p></div>
       <div class="f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Your AI key stays yours</h3><p>AI requests go straight from your PC to the provider you choose, with your own key.</p></div>
     </div>
   </div>
@@ -271,37 +305,89 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
     <h2 class="title"><span class="g">Feels light.</span><br>Because it is.</h2>
     <p class="sub">Built in Rust with Tauri — not Electron. NovaDock uses Windows' own WebView2 engine and runs all its windows in one shared renderer, so it stays out of your way.</p>
     <div class="stats">
-      <div class="stat"><b>3 MB</b><span>download</span></div>
+      <div class="stat"><b>3.5 MB</b><span>download</span></div>
       <div class="stat"><b>1</b><span>shared renderer for the dock, menu bar and panels</span></div>
-      <div class="stat"><b>~0%</b><span>CPU when you're not using it</span></div>
+      <div class="stat"><b>7×</b><span>less work while idle since version 0.1.13</span></div>
       <div class="stat"><b>Live</b><span>memory meter in Settings — see exactly what it uses</span></div>
     </div>
   </div>
 </section>
 
-<!-- GET IT (free, download link by email) -->
+
+<!-- LIVE: real numbers from the app -->
+<section id="live">
+  <div class="wrap">
+    <span class="kicker">Live from the app</span>
+    <h2 class="title"><span class="g">Real people.</span><br>Real numbers.</h2>
+    <p class="sub">Straight from NovaDock's anonymous usage stats and in-app ratings — no names, no emails.</p>
+    <div class="grid">
+      <div class="card"><b data-live="installs">937</b><span>Windows PCs installed it</span></div>
+      <div class="card"><b><span data-live="ratingAvg">4.1</span> <span class="stars">★</span></b><span>from <span data-live="ratingCount">39</span> in-app ratings</span></div>
+      <div class="card"><b data-live="hours">1,550+</b><span>hours of use</span></div>
+      <div class="card"><b data-live="returning">155</b><span>came back on another day</span></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>How people rate it</h3>
+        <div data-live-dist>
+          <div class="row"><span class="lab stars">★★★★★</span><span class="bar"><i style="width:54%"></i></span><span class="n">21</span></div>
+          <div class="row"><span class="lab stars">★★★★</span><span class="bar"><i style="width:18%"></i></span><span class="n">7</span></div>
+          <div class="row"><span class="lab stars">★★★</span><span class="bar"><i style="width:18%"></i></span><span class="n">7</span></div>
+          <div class="row"><span class="lab stars">★★</span><span class="bar"><i style="width:3%"></i></span><span class="n">1</span></div>
+          <div class="row"><span class="lab stars">★</span><span class="bar"><i style="width:8%"></i></span><span class="n">3</span></div>
+        </div>
+        <h3 style="margin-top:22px">What people ask for most</h3>
+        <div data-live-asks>
+          <div class="row"><span class="lab">More widgets</span><span class="bar"><i style="width:100%"></i></span><span class="n">11</span></div>
+          <div class="row"><span class="lab">More themes</span><span class="bar"><i style="width:91%"></i></span><span class="n">10</span></div>
+          <div class="row"><span class="lab">Faster / lighter</span><span class="bar"><i style="width:45%"></i></span><span class="n">5</span></div>
+        </div>
+      </div>
+      <div class="panel new">
+        <h3>New in <span data-live="version">0.1.13</span></h3>
+        <ul data-live-new>
+          <li>Fixed what made it freeze on some PCs</li>
+          <li>Settings and popups always fit your screen</li>
+          <li>Maximized windows like Chrome stay below the menu bar</li>
+          <li>Dark theme at night, all by itself</li>
+          <li>A “More” folder for apps you rarely open</li>
+          <li>About 7× less work while idle</li>
+          <li>Drag to rearrange, quick welcome tour, AI chat that changes your dock</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fine">Updated <span data-live="updated">28 Dec 2026</span></div>
+  </div>
+</section>
+
+<!-- GET IT: Microsoft Store first, email link for people on their phone -->
 <section id="get">
   <div class="wrap">
     <span class="kicker">Get it</span>
-    <h2 class="title"><span class="g">Free.</span><br>Right to your inbox.</h2>
+    <h2 class="title"><span class="g">Free.</span><br>One click from the Microsoft Store.</h2>
     <div class="price">
       <div class="amount">Free<small>for now</small></div>
-      <div style="color:var(--dim);font-size:14px">Enter your email and we’ll send the download link straight away.</div>
-      <form class="get-form" data-get-form novalidate>
-        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required aria-label="Your email">
-        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
-        <button class="btn btn-w" type="submit">Email me the download</button>
-      </form>
-      <div class="fine" data-get-msg aria-live="polite"></div>
+      <a class="btn btn-w store-btn" href="https://apps.microsoft.com/detail/9N13CW1WM4K6?cid=website" data-store><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>Get it from Microsoft Store</a>
+      <div style="color:var(--dim);font-size:13.5px;margin-top:10px">Installs in seconds with no security warnings, and updates itself automatically.</div>
       <ul>
         <li>Dock, menu bar and Launchpad</li>
         <li>AI Assistant — Gemini, ChatGPT, Claude, Groq</li>
         <li>110 widgets — calendar, music, weather, crypto, AI and more</li>
         <li>Custom API widgets and automations</li>
         <li>All 9 themes</li>
-        <li>Lightweight — 3 MB download, Rust + Tauri</li>
+        <li>Lightweight — 3.5 MB download, Rust + Tauri</li>
       </ul>
-      <div class="fine">For Windows 10 &amp; 11. If Windows shows “Windows protected your PC”, click <b>More info</b> → <b>Run anyway</b>. We only use your email to send the download and the occasional update — no spam, unsubscribe any time.</div>
+      <div class="get-alt">
+        <div class="get-alt-title"><span class="only-mobile">📱 On your phone? </span>Email yourself the link</div>
+        <div style="color:var(--dim);font-size:13.5px">We’ll send the link so you can install it on your Windows PC later.</div>
+        <form class="get-form" data-get-form novalidate>
+          <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required aria-label="Your email">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+          <button class="btn btn-d" type="submit">Email me the link</button>
+        </form>
+        <div class="fine" data-get-msg aria-live="polite"></div>
+      </div>
+      <div class="fine">For Windows 10 &amp; 11. We only use your email to send the link and the occasional update — no spam, unsubscribe any time.</div>
     </div>
   </div>
 </section>
@@ -314,12 +400,12 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
     <div class="faq">
       <details><summary>Is it really free?</summary><p>Yes — NovaDock is free right now, with every widget and theme. Tell us what you think from <b>Settings → Feedback</b> in the app.</p></details>
       <details><summary>Can I try it first?</summary><p>Yes — the dock at the top of this page is the real NovaDock running live in your browser. Hover it and click any widget.</p></details>
-      <details><summary>How do I get NovaDock?</summary><p>Enter your email in <a href="#get" style="text-decoration:underline">Get it</a> and open the link we send you, then run the installer (a few seconds, no admin rights needed). If Windows shows “Windows protected your PC”, click <b>More info</b> → <b>Run anyway</b>; it appears for new apps from small developers.</p></details>
+      <details><summary>How do I get NovaDock?</summary><p>Get it free from the <a href="https://apps.microsoft.com/detail/9N13CW1WM4K6?cid=website" data-store style="text-decoration:underline">Microsoft Store</a>: one click, no security warnings, and it updates itself. On your phone? Enter your email in <a href="#get" style="text-decoration:underline">Get it</a> and we’ll send you the link for your PC.</p></details>
       <details><summary>I'm on my phone. Can I use NovaDock?</summary><p>NovaDock is for Windows 10 and 11 PCs. Tap <b>Send to my PC</b> to share the link to yourself, then open it on your computer.</p></details>
       <details><summary>Does the AI cost extra?</summary><p>NovaDock connects to the AI you choose with your own API key. Google Gemini and Groq give free keys that are enough for everyday use; ChatGPT and Claude keys are billed by those companies. Your chats are never stored on our servers.</p></details>
       <details><summary>Does it work on Windows 10 and 11?</summary><p>Yes — Windows 10 (1809 or later) and Windows 11, 64-bit.</p></details>
       <details><summary>Can I get my normal taskbar back?</summary><p>Any time. Pick “Always visible” for the taskbar in Settings, or quit NovaDock and the Windows taskbar returns exactly as it was.</p></details>
-      <details><summary>How many PCs can I use it on?</summary><p>One license works on up to 3 of your PCs.</p></details>
+      <details><summary>How many PCs can I use it on?</summary><p>As many as you like — NovaDock is free, so install it on every PC you use.</p></details>
     </div>
   </div>
 </section>
@@ -327,7 +413,7 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
 <div class="end">
   <h2><span style="color:#8a8a94">Make Windows</span><br>feel new again.</h2>
   <div class="hero-cta" style="margin-top:34px">
-    <a class="btn btn-w" href="#get">Get NovaDock free</a>
+    <a class="btn btn-w" href="#get" data-store><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg><span class="only-pc">Get it from Microsoft Store</span><span class="only-mobile">Get NovaDock free</span></a>
   </div>
 </div>
 
@@ -343,6 +429,8 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
 window.addEventListener('message', function (e) {
   var m = e.data;
   if (!m || m.ndHero !== 'panel') return;
+  document.getElementById('hero').classList.toggle('side', !!(m.open && m.auto));
+  if (m.auto) return;
   document.getElementById('heroText').classList.toggle('away', !!m.open);
   document.getElementById('heroHint').style.opacity = m.open ? 0 : 1;
 });
@@ -377,9 +465,20 @@ window.addEventListener('message', function (e) {
       a.addEventListener('click', sendToPc);
     }
   });
-  document.querySelectorAll('[data-store]').forEach(function (a) { a.href = cfg.storeUrl; a.target = '_blank'; a.rel = 'noopener'; });
+  // On a PC, Store buttons open the Microsoft Store; on a phone they lead to the "email me the link" form.
+  document.querySelectorAll('[data-store]').forEach(function (a) {
+    if (mobile) { a.href = '#get'; a.removeAttribute('target'); return; }
+    a.href = cfg.storeUrl; a.target = '_blank'; a.rel = 'noopener';
+  });
   if (isWin) document.querySelectorAll('[data-direct]').forEach(function (d) { d.style.display = 'block'; });
   var GET_URL = cfg.signupUrl;
+  var SRC = (function () {
+    var s = '';
+    try { s = new URLSearchParams(location.search).get('ref') || new URLSearchParams(location.search).get('utm_source') || ''; } catch (x) {}
+    try { if (s) sessionStorage.setItem('nd_ref', s); else s = sessionStorage.getItem('nd_ref') || ''; } catch (x) {}
+    if (!s && document.referrer) { try { var h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && h !== location.hostname) s = h; } catch (x) {} }
+    return (s || 'direct').replace(/[^\w.\-]/g, '').slice(0, 40);
+  })();
   document.querySelectorAll('[data-get-form]').forEach(function (f) {
     var msg = f.parentNode.querySelector('[data-get-msg]');
     f.addEventListener('submit', function (e) {
@@ -389,14 +488,14 @@ window.addEventListener('message', function (e) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.className = 'fine err'; msg.textContent = 'Please enter a valid email address.'; return; }
       if (!/^https:/.test(GET_URL || '')) { msg.className = 'fine err'; msg.textContent = 'Downloads open in a few minutes — we are finishing the setup. Please try again shortly.'; return; }
       var btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
-      fetch(GET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: email, website: f.website.value, source: location.hash || 'website', lang: navigator.language }) })
+      fetch(GET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: email, website: f.website.value, source: SRC, lang: navigator.language }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j.ok) { msg.className = 'fine ok'; msg.textContent = 'Done! Check your inbox (and Spam) for the download link from NovaDock.'; f.reset(); try { window.goatcounter && window.goatcounter.count({ path: 'signup', title: 'Signup', event: true }); } catch (x) {} }
           else { msg.className = 'fine err'; msg.textContent = j.error || 'Something went wrong. Please try again.'; }
         })
         .catch(function () { msg.className = 'fine err'; msg.textContent = 'Could not send right now. Please try again in a minute.'; })
-        .finally(function () { btn.disabled = false; btn.textContent = 'Email me the download'; });
+        .finally(function () { btn.disabled = false; btn.textContent = 'Email me the link'; });
     });
   });
   var note = document.querySelector('[data-buy-note]');
@@ -488,6 +587,55 @@ window.addEventListener('message', function (e) {
     document.querySelectorAll('[data-bf-cd]').forEach(function (e) { e.textContent = t; });
   }
   tick(); setInterval(tick, 1000);
+})();
+</script>
+
+<script>
+// Live numbers: one public, read-only Firestore document (public/site). Nothing personal is in it.
+(function () {
+  var URL = 'https://firestore.googleapis.com/v1/projects/novadock-f7285/databases/(default)/documents/public/site';
+  function val(f) {
+    if (!f) return undefined;
+    if ('integerValue' in f) return +f.integerValue;
+    if ('doubleValue' in f) return +f.doubleValue;
+    if ('stringValue' in f) return f.stringValue;
+    if ('timestampValue' in f) return new Date(f.timestampValue);
+    if ('arrayValue' in f) return (f.arrayValue.values || []).map(val);
+    if ('mapValue' in f) { var o = {}, m = f.mapValue.fields || {}; for (var k in m) o[k] = val(m[k]); return o; }
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function set(k, t) { document.querySelectorAll('[data-live="' + k + '"]').forEach(function (e) { e.textContent = t; }); }
+  function bars(rows) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+    return rows.map(function (r) {
+      return '<div class="row"><span class="lab' + (r[2] ? ' stars' : '') + '">' + esc(r[0]) + '</span><span class="bar"><i style="width:' +
+        Math.round(100 * r[1] / max) + '%"></i></span><span class="n">' + (+r[1] || 0) + '</span></div>';
+    }).join('');
+  }
+  fetch(URL).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    var f = {}, F = d.fields || {}; for (var k in F) f[k] = val(F[k]);
+    var nf = new Intl.NumberFormat('en-US');
+    if (f.installs) set('installs', nf.format(+f.installs));
+    if (f.ratingCount) { set('ratingCount', nf.format(+f.ratingCount)); set('ratingAvg', (+f.ratingAvg).toFixed(1)); }
+    if (f.hours) set('hours', nf.format(+f.hours) + '+');
+    if (f.returning) set('returning', nf.format(+f.returning));
+    if (f.version) set('version', f.version);
+    if (f.updated instanceof Date && !isNaN(f.updated)) set('updated', f.updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+    else if (typeof f.updated === 'string' && f.updated) set('updated', f.updated);
+    if (!f.stars && f.s5 !== undefined) f.stars = [f.s1 || 0, f.s2 || 0, f.s3 || 0, f.s4 || 0, f.s5 || 0];
+    if (f.stars && f.stars.length === 5) {
+      var el = document.querySelector('[data-live-dist]');
+      if (el) el.innerHTML = bars([['★★★★★', f.stars[4], 1], ['★★★★', f.stars[3], 1], ['★★★', f.stars[2], 1], ['★★', f.stars[1], 1], ['★', f.stars[0], 1]]);
+    }
+    if (f.asks && f.asks.length) {
+      var a = document.querySelector('[data-live-asks]');
+      if (a) a.innerHTML = bars(f.asks.slice(0, 3).map(function (x) { return [x.label, x.count]; }));
+    }
+    if (f.whatsNew && f.whatsNew.length) {
+      var n = document.querySelector('[data-live-new]');
+      if (n) n.innerHTML = f.whatsNew.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    }
+  }).catch(function () { /* keep the numbers already on the page */ });
 })();
 </script>
 </body>
