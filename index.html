@@ -191,7 +191,7 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
 .get-alt{margin-top:22px;padding:18px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
 .get-alt-title{font-weight:600;font-size:15px;margin-bottom:4px}
 [data-get-msg].ok{color:#7dffb0}[data-get-msg].err{color:#ff9b9b}
-/* live stats + ratings (numbers come from public/site in Firestore; the ones below are the fallback) */
+/* live stats + ratings (numbers come from public/stats in Firestore; the ones below are the fallback) */
 #live .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1000px;margin:48px auto 0}
 #live .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center}
 #live .card b{display:block;font-size:40px;font-weight:700;letter-spacing:-.02em}
@@ -321,10 +321,10 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
     <h2 class="title"><span class="g">Real people.</span><br>Real numbers.</h2>
     <p class="sub">Straight from NovaDock's anonymous usage stats and in-app ratings — no names, no emails.</p>
     <div class="grid">
-      <div class="card"><b data-live="installs">937</b><span>Windows PCs installed it</span></div>
-      <div class="card"><b><span data-live="ratingAvg">4.1</span> <span class="stars">★</span></b><span>from <span data-live="ratingCount">39</span> in-app ratings</span></div>
-      <div class="card"><b data-live="hours">1,550+</b><span>hours of use</span></div>
-      <div class="card"><b data-live="returning">155</b><span>came back on another day</span></div>
+      <div class="card"><b data-live="installs">1,000</b><span>Windows PCs installed it</span></div>
+      <div class="card"><b><span data-live="ratingAvg">4.1</span> <span class="stars">★</span></b><span>from <span data-live="ratingCount">53</span> in-app ratings</span></div>
+      <div class="card"><b data-live="hours">1,740+</b><span>hours of use</span></div>
+      <div class="card"><b data-live="returning">173</b><span>came back on another day</span></div>
     </div>
     <div class="two">
       <div class="panel">
@@ -344,9 +344,9 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
         </div>
       </div>
       <div class="panel new">
-        <h3>New in <span data-live="version">0.1.13</span></h3>
+        <h3>New in <span data-live="version">0.1.14</span></h3>
         <ul data-live-new>
-          <li>Fixed what made it freeze on some PCs</li>
+          <li>Fewer freezes (we’re still hunting the last ones)</li>
           <li>Settings and popups always fit your screen</li>
           <li>Maximized windows like Chrome stay below the menu bar</li>
           <li>Dark theme at night, all by itself</li>
@@ -356,7 +356,7 @@ footer .fl{display:flex;gap:20px;flex-wrap:wrap}footer a:hover{color:#fff}
         </ul>
       </div>
     </div>
-    <div class="fine">Updated <span data-live="updated">28 Dec 2026</span></div>
+    <div class="fine">Updated <span data-live="updated">29 Dec 2026</span></div>
   </div>
 </section>
 
@@ -591,9 +591,11 @@ window.addEventListener('message', function (e) {
 </script>
 
 <script>
-// Live numbers: one public, read-only Firestore document (public/site). Nothing personal is in it.
+// Live numbers. public/stats is a running total the app itself adds to (new installs, minutes of use,
+// ratings) so the page stays current on its own; public/site is the older hand-written copy, used only
+// if public/stats can't be read. Nothing personal is in either.
 (function () {
-  var URL = 'https://firestore.googleapis.com/v1/projects/novadock-f7285/databases/(default)/documents/public/site';
+  var BASE = 'https://firestore.googleapis.com/v1/projects/novadock-f7285/databases/(default)/documents/public/';
   function val(f) {
     if (!f) return undefined;
     if ('integerValue' in f) return +f.integerValue;
@@ -612,8 +614,28 @@ window.addEventListener('message', function (e) {
         Math.round(100 * r[1] / max) + '%"></i></span><span class="n">' + (+r[1] || 0) + '</span></div>';
     }).join('');
   }
-  fetch(URL).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-    var f = {}, F = d.fields || {}; for (var k in F) f[k] = val(F[k]);
+  function get(name) {
+    return fetch(BASE + name, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var f = {}, F = d.fields || {}; for (var k in F) f[k] = val(F[k]);
+      f._time = d.updateTime ? new Date(d.updateTime) : null;
+      return f;
+    });
+  }
+  // the running totals (public/stats) turned into what the page shows
+  function fromStats(f) {
+    if (!f.installs) throw 0;
+    var out = { installs: f.installs, returning: f.returning, version: f.version, updated: f._time };
+    if (f.minutes) out.hours = Math.floor(f.minutes / 60);
+    if (f.ratingCount) { out.ratingCount = f.ratingCount; out.ratingAvg = f.ratingSum / f.ratingCount; }
+    out.stars = [f.s1 || 0, f.s2 || 0, f.s3 || 0, f.s4 || 0, f.s5 || 0];
+    out.asks = [['More widgets', f.aWidgets], ['More themes', f.aThemes], ['Faster / lighter', f.aFaster],
+      ['Fix a bug', f.aBug], ['Better AI chat', f.aAi]]
+      .filter(function (x) { return +x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; })
+      .map(function (x) { return { label: x[0], count: x[1] }; });
+    if (f.whatsNew) out.whatsNew = f.whatsNew;
+    return out;
+  }
+  function show(f) {
     var nf = new Intl.NumberFormat('en-US');
     if (f.installs) set('installs', nf.format(+f.installs));
     if (f.ratingCount) { set('ratingCount', nf.format(+f.ratingCount)); set('ratingAvg', (+f.ratingAvg).toFixed(1)); }
@@ -635,7 +657,9 @@ window.addEventListener('message', function (e) {
       var n = document.querySelector('[data-live-new]');
       if (n) n.innerHTML = f.whatsNew.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     }
-  }).catch(function () { /* keep the numbers already on the page */ });
+  }
+  get('stats').then(fromStats).catch(function () { return get('site'); }).then(show)
+    .catch(function () { /* keep the numbers already on the page */ });
 })();
 </script>
 </body>
